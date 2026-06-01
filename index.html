@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nicole Warriors</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="damage-flash"></div>
+    <div id="hud">
+        <div id="crosshair">⊕</div>
+       <div id="top-left"><div class="hud-label">SCORE</div><div id="score">0</div></div>
+        <div id="top-right"><div class="hud-label">ANIMALS IN AREA</div><div id="animals-left">0</div></div>
+        <div id="target-hud">
+            <div id="target-label" class="hud-label">TARGET: DEER</div>
+            <div id="target-count">0 / 4</div>
+        </div>
+        <div id="bottom-left">
+            <div class="hud-label">AMMO</div>
+            <div class="bar-bg"><div id="water-bar" class="bar-fill ammo-fill"></div></div>
+            <div class="hud-label" style="margin-top:8px">HEALTH</div>
+            <div class="bar-bg"><div id="hp-bar" class="bar-fill hp-fill"></div></div>
+            <div class="hud-label" style="margin-top:8px">HUNGER</div>
+            <div class="bar-bg"><div id="hunger-bar" class="bar-fill hunger-fill"></div></div>
+        </div>
+        <div id="center-msg" class="hidden"></div> 
+        <!-- ==================== NEW PAUSE MENU WITH GUNSMITH ==================== -->
+        <div id="lock-prompt" class="hidden">
+    <div class="pause-container" style="display: flex; align-items: center; gap: 40px;">
+        
+        <!-- Center Pause Box -->
+        <div class="lock-inner" style="text-align:center; background: rgba(0,0,0,0.85); padding: 30px 50px; border: 2px solid #ffaa33; border-radius: 10px; box-shadow: 0 0 20px rgba(255,170,51,0.3);">
+            <h1 style="color:#ffaa33; font-size:40px; margin-bottom:20px; font-family: 'Orbitron', sans-serif; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255,170,51,0.5);">GAME PAUSED</h1>
+            <button id="resume-btn" style="background: #44aa44; color: white; border: none; padding: 12px 30px; font-size: 18px; font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.2s; font-family: 'Rajdhani', sans-serif;">⚔ RESUME</button>
+        </div>
+
+        <!-- Gunsmith Upgrade Card -->
+       <div id="gunsmith-card" style="background: rgba(0,0,0,0.85); border: 2px solid #ffaa33; border-radius: 8px; padding: 20px; width: 220px; font-family: 'Rajdhani', sans-serif; box-shadow: 0 0 15px rgba(255,170,51,0.2);">
+    <h3 style="color: #ffaa33; text-align: center; margin-top: 0; font-family: 'Orbitron', sans-serif; font-size: 18px; letter-spacing: 1px; border-bottom: 1px solid #ffaa33; padding-bottom: 8px;">GUNSMITH</h3>
+    
+    <div style="display: flex; justify-content: space-between; color: #fff; margin: 12px 0; font-size: 16px;">
+        <span>WEAPON LVL:</span>
+        <span id="gs-level" style="font-weight: bold;">1</span>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; color: #fff; margin: 12px 0; font-size: 16px; margin-bottom: 12px;">
+        <span>DAMAGE:</span>
+        <span id="gs-damage" style="font-weight: bold; color: #ff4444;">1</span>
+    </div>
+
+    <!-- The internal Points Board row -->
+    <div style="display: flex; justify-content: space-between; color: #ffaa33; margin: 12px 0; font-size: 16px; border-top: 1px dashed rgba(255,170,51,0.3); padding-top: 12px; margin-bottom: 20px;">
+        <span>YOUR POINTS:</span>
+        <span id="gs-points" style="font-weight: bold; font-family: 'Orbitron', sans-serif;">0</span>
+    </div>
+
+    <button id="upgrade-btn" style="width: 100%; color: white; border: none; padding: 10px; font-size: 15px; font-weight: bold; border-radius: 4px; cursor: pointer; font-family: 'Orbitron', sans-serif; transition: background 0.2s;">UPGRADE (-150 PTS)</button>
+   </div>
+     </div>
+    </div>
+        
+               
+        <div id="start-screen">
+            <div class="title-glow">NICOLE</div>
+            <h1 class="title-main">WARRIORS</h1>
+            <h2>The Wild Hunt</h2>
+            <p>Hunt specific animal targets in a vast 3D forest — wolves and bears fight back!<br>Don't forget to eat fruits to survive!</p>
+            <div class="ctrls"><kbd>WASD</kbd> Move · <kbd>SHIFT</kbd> Sprint · <kbd>SPACE</kbd> Jump · <kbd>LEFT CLICK</kbd> Shoot · <kbd>RIGHT CLICK</kbd> Scope · <kbd>R</kbd> Reload</div>
+            <div style="display:flex; gap:20px; margin-top:10px;">
+                <buttonE class="diff-btn" data-diff="easy" style="background:linear-gradient(135deg,#228822,#44aa44);">EASY</buttonE>
+                <buttonM class="diff-btn" data-diff="medium" style="background:linear-gradient(135deg,#aa7700,#cc9900);">MEDIUM</buttonM>
+                <buttonH class="diff-btn" data-diff="hard" style="background:linear-gradient(135deg,#aa2222,#cc4444);">HARD</buttonH>
+            </div>
+        </div>
+        <div id="round-screen" class="hidden">
+            <h1 id="round-title">ROUND 1</h1>
+            <p id="round-mission"></p>
+        </div>
+        <div id="death-screen" class="hidden">
+            <h1 style="color:#ff4444">☠ FALLEN WARRIOR</h1>
+            <h2 style="color:#ff8866">The wild got you!</h2>
+            <p>Final Score: <span id="death-score">0</span></p>
+            <button id="restart-btn">⚔ FIGHT AGAIN</button>
+        </div>
+
+        <!-- GUNSMITH SHOP OVERLAY -->
+        <!-- GUNSMITH SHOP OVERLAY -->
+              <div id="shop-ui" style="
+                     position: absolute; 
+                       top: 190px; /* Moves it down below the target objectives box */
+                         right: 20px; 
+                           background: rgba(0, 0, 0, 0.75); 
+                             color: #fff; 
+                                  padding: 15px; 
+                                      border-radius: 4px; 
+                                           font-family: 'Rajdhani', sans-serif; 
+                                               border: 1px solid #ffaa33; 
+                                                     box-shadow: 0 0 15px rgba(0,0,0,0.6);
+                                                             width: 200px;
+                                                                   z-index: 10;
+         ">
+            <h3 style="margin: 0 0 10px 0; color: #ffaa33; font-family: 'Orbitron', sans-serif; text-align: center; font-size: 16px; letter-spacing: 1px;">GUNSMITH</h3>
+            <div style="font-size: 14px; margin-bottom: 5px; display: flex; justify-content: space-between;">
+                <span style="color: #aaa;">WEAPON LVL:</span> 
+                <span id="shop-wpn-lvl" style="font-weight: bold; color: #fff;">1</span>
+            </div>
+            <div style="font-size: 14px; margin-bottom: 12px; display: flex; justify-content: space-between;">
+                <span style="color: #aaa;">DAMAGE:</span> 
+                <span id="shop-wpn-dmg" style="font-weight: bold; color: #ff4444;">1</span>
+            </div>
+            
+            <button id="upgrade-btn" style="
+                width: 100%; 
+                background: #ffaa33; 
+                border: none; 
+                color: black; 
+                padding: 8px; 
+                font-family: 'Orbitron', sans-serif; 
+                font-weight: bold; 
+                font-size: 12px; 
+                cursor: pointer; 
+                border-radius: 2px;
+                transition: 0.2s;
+            ">
+                UPGRADE (-150 PTS)
+            </button>
+        </div>
+    </div>
+    <div id="villager-hp-template" class="hidden" style="position: absolute; width: 50px; height: 6px; background: rgba(0,0,0,0.5); border: 1px solid #000; border-radius: 2px; pointer-events: none; z-index: 1000;">
+        <div class="v-hp-fill" style="width: 100%; height: 100%; background: #22cc22; transition: width 0.1s ease-out;"></div>
+    </div>
+    <script src="game.js"></script>
+</body>
+</html>
